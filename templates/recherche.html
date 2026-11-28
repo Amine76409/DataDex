@@ -1,0 +1,30 @@
+{{template "header"}}
+<h1>Résultats de la recherche</h1>
+
+{{if .Recherche}}
+<p>{{.Total}} résultat(s) pour « {{.Recherche}} »</p>
+{{else}}
+<p>Tape un indicatif ou un pays dans la barre de recherche.</p>
+{{end}}
+
+{{if .Avions}}
+<table>
+    <tr>
+        <th>Indicatif</th>
+        <th>Pays</th>
+        <th>Altitude</th>
+        <th>Actions</th>
+    </tr>
+    {{range .Avions}}
+    <tr>
+        <td>{{if .Indicatif}}{{.Indicatif}}{{else}}Inconnu{{end}}</td>
+        <td>{{.Pays}}</td>
+        <td>{{printf "%.0f" .Altitude}} m</td>
+        <td><a href="/avion/{{.Icao24}}">Détails</a></td>
+    </tr>
+    {{end}}
+</table>
+{{else if .Recherche}}
+<p>Aucun avion trouvé.</p>
+{{end}}
+{{template "footer"}}
