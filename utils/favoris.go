@@ -38,3 +38,58 @@ func AjouterFavori(favori models.Avion) error {
 	favoris = append(favoris, favori)
 	return ecrireFichier(favoris)
 }
+
+func SupprimerFavori(icao24 string) error {
+	verrouFavoris.Lock()
+	defer verrouFavoris.Unlock()
+
+	favoris, err := lireFichier()
+	if err != nil {
+		return err
+	}
+
+	var restants []models.Avion
+	for _, favori := range favoris {
+		if favori.Icao24 != icao24 {
+			restants = append(restants, favori)
+		}
+	}
+	return ecrireFichier(restants)
+}
+
+func lireFichier() ([]models.Avion, error) {
+	contenu, err := os.ReadFile(fichierFavoris)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(string(contenu)) == "" {
+		return nil, nil
+	}
+
+	var favoris []models.Avion
+	err = json.Unmarshal(contenu, &favoris)
+	if err != nil {
+		return nil, err
+	}
+	return favoris, nil
+}
+
+func ecrireFichier(favoris []models.Avion) error {
+	if favoris == nil {
+		favoris = []models.Avion{}
+	}
+
+	contenu, err := json.MarshalIndent(favoris, "", "  ")
+	if err != nil {
+		return err
+	}
+
+	err = os.MkdirAll("data", 0755)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(fichierFavoris, contenu, 0644)
+}
