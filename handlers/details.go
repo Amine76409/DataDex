@@ -11,7 +11,7 @@ import (
 type pageDetails struct {
 	Avion      models.Avion
 	Vols       []models.Vol
-	ErreurVols string 
+	ErreurVols string
 }
 
 func identifiantValide(icao24 string) bool {
@@ -26,4 +26,41 @@ func identifiantValide(icao24 string) bool {
 		}
 	}
 	return true
+}
+
+func Details(w http.ResponseWriter, r *http.Request) {
+	icao24 := strings.ToLower(strings.TrimPrefix(r.URL.Path, "/avion/"))
+	if !identifiantValide(icao24) {
+		Erreur(w, http.StatusNotFound, "Identifiant d'avion invalide.")
+		return
+	}
+
+	avions, err := api.ObtenirAvions()
+	if err != nil {
+		Erreur(w, http.StatusBadGateway, err.Error())
+		return
+	}
+
+	var donnees pageDetails
+	trouve := false
+	for _, avion := range avions {
+		if avion.Icao24 == icao24 {
+			donnees.Avion = avion
+			trouve = true
+			break
+		}
+	}
+	if !trouve {
+		Erreur(w, http.StatusNotFound, "Cet avion n'est plus visible dans la zone. Il a peut-être quitté l'espace aérien.")
+		return
+	}
+
+	vols, err := api.ObtenirVolsAvion(icao24)
+	if err != nil {
+		donnees.ErreurVols = err.Error()
+	} else {
+		donnees.Vols = vols
+	}
+
+	afficher(w, http.StatusOK, "detail.html", donnees)
 }
