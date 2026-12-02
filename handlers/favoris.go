@@ -21,3 +21,28 @@ func Favoris(w http.ResponseWriter, r *http.Request) {
 	afficher(w, http.StatusOK, "favoris.html", pageFavoris{Favoris: favoris})
 }
 
+func AjouterFavori(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		Erreur(w, http.StatusMethodNotAllowed, "Cette action doit passer par un formulaire.")
+		return
+	}
+
+	icao24 := strings.ToLower(strings.TrimSpace(r.FormValue("icao24")))
+	indicatif := strings.TrimSpace(r.FormValue("indicatif"))
+	pays := strings.TrimSpace(r.FormValue("pays"))
+
+	if !identifiantValide(icao24) || len(indicatif) > 20 || len(pays) > 60 {
+		Erreur(w, http.StatusBadRequest, "Avion invalide, impossible de l'ajouter aux favoris.")
+		return
+	}
+
+	favori := models.Avion{Icao24: icao24, Indicatif: indicatif, Pays: pays}
+	err := utils.AjouterFavori(favori)
+	if err != nil {
+		Erreur(w, http.StatusInternalServerError, "Impossible d'enregistrer le favori.")
+		return
+	}
+
+	http.Redirect(w, r, "/favoris", http.StatusSeeOther)
+}
+
