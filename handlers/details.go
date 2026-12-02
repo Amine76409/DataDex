@@ -14,7 +14,7 @@ type pageDetails struct {
 	ErreurVols string
 }
 
-func identifiantValide(icao24 string) bool {
+func identifiantValide(icao24 string) bool { 
 	if len(icao24) != 6 {
 		return false
 	}
