@@ -46,3 +46,23 @@ func AjouterFavori(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/favoris", http.StatusSeeOther)
 }
 
+func SupprimerFavori(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		Erreur(w, http.StatusMethodNotAllowed, "Cette action doit passer par un formulaire.")
+		return
+	}
+
+	icao24 := strings.ToLower(strings.TrimSpace(r.FormValue("icao24")))
+	if !identifiantValide(icao24) {
+		Erreur(w, http.StatusBadRequest, "Avion invalide, impossible de le supprimer.")
+		return
+	}
+
+	err := utils.SupprimerFavori(icao24)
+	if err != nil {
+		Erreur(w, http.StatusInternalServerError, "Impossible de modifier la liste des favoris.")
+		return
+	}
+
+	http.Redirect(w, r, "/favoris", http.StatusSeeOther)
+}
