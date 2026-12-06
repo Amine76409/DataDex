@@ -1,0 +1,22 @@
+# Identifiants OpenSky (secret, ne jamais commit)
+credentials.json
+
+# Binaires Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+/datadex.exe
+/main
+
+# Variables d'environnement
+.env
+
+# Éditeurs / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
