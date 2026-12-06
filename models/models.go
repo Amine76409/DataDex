@@ -15,3 +15,12 @@ type ReponseOpenSky struct {
 	Time   int64           `json:"time"`
 	States [][]interface{} `json:"states"`
 }
+
+type Vol struct {
+	Icao24    string `json:"icao24"`
+	Indicatif string `json:"callsign"`
+	Depart    string `json:"estDepartureAirport"`
+	Arrivee   string `json:"estArrivalAirport"`
+	DebutVol  int64  `json:"firstSeen"`
+	FinVol    int64  `json:"lastSeen"`
+}
