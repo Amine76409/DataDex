@@ -1,0 +1,45 @@
+{{template "header"}}
+<h1>Vols par aéroport</h1>
+
+<form action="/aeroport" method="get">
+    <label>
+        Code OACI :
+        <input type="text" name="code" maxlength="4" placeholder="LFML" value="{{.Code}}">
+    </label>
+
+    <label>
+        Type :
+        <select name="type">
+            {{if eq .Type "arrivee"}}<option value="arrivee" selected>Arrivées</option>{{else}}<option value="arrivee">Arrivées</option>{{end}}
+            {{if eq .Type "depart"}}<option value="depart" selected>Départs</option>{{else}}<option value="depart">Départs</option>{{end}}
+        </select>
+    </label>  
+
+    <button type="submit">Voir les vols</button>
+</form>
+
+{{if .Code}}
+<h2>{{if eq .Type "depart"}}Départs de{{else}}Arrivées à{{end}} {{.Code}} (2 derniers jours)</h2>
+
+{{if .Vols}}
+<table>
+    <tr>
+        <th>Indicatif</th>
+        <th>Départ</th>
+        <th>Arrivée</th>
+    </tr>
+    {{range .Vols}}
+    <tr>
+        <td>{{if .Indicatif}}{{.Indicatif}}{{else}}Inconnu{{end}}</td>
+        <td>{{if .Depart}}{{.Depart}}{{else}}?{{end}}</td>
+        <td>{{if .Arrivee}}{{.Arrivee}}{{else}}?{{end}}</td>
+    </tr>
+    {{end}}
+</table>
+{{else}}
+<p>Aucun vol trouvé pour cet aéroport.</p>
+{{end}}
+{{else}}
+<p>Entre le code OACI d'un aéroport (4 lettres), par exemple LFML pour Marseille ou LFPG pour Paris-CDG.</p>
+{{end}}
+{{template "footer"}}

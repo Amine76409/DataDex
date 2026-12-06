@@ -1,0 +1,80 @@
+{{template "header"}}
+<h1>Vols en direct</h1>
+
+<form action="/vols" method="get">
+    <label>
+        Pays :
+        <select name="pays">
+            <option value="">Tous</option>
+            {{range .ListePays}}
+            {{if eq . $.FiltrePays}}<option value="{{.}}" selected>{{.}}</option>{{else}}<option value="{{.}}">{{.}}</option>{{end}}
+            {{end}}
+        </select>
+    </label>
+
+    <label>
+        Statut :
+        <select name="statut">
+            {{if eq .FiltreStatut ""}}<option value="" selected>Tous</option>{{else}}<option value="">Tous</option>{{end}}
+            {{if eq .FiltreStatut "vol"}}<option value="vol" selected>En vol</option>{{else}}<option value="vol">En vol</option>{{end}}
+            {{if eq .FiltreStatut "sol"}}<option value="sol" selected>Au sol</option>{{else}}<option value="sol">Au sol</option>{{end}}
+        </select>
+    </label>
+
+    <label>
+        Altitude min (m) :
+        <input type="number" name="altmin" min="0" value="{{.FiltreAltMin}}">
+    </label>
+
+    <label>
+        Par page :
+        <select name="limit">
+            {{if eq .Limit 10}}<option value="10" selected>10</option>{{else}}<option value="10">10</option>{{end}}
+            {{if eq .Limit 20}}<option value="20" selected>20</option>{{else}}<option value="20">20</option>{{end}}
+            {{if eq .Limit 30}}<option value="30" selected>30</option>{{else}}<option value="30">30</option>{{end}}
+        </select>
+    </label>
+
+    <button type="submit">Filtrer</button>
+    <a href="/vols">Réinitialiser</a>
+</form>
+
+<p>{{.Total}} avion(s) trouvé(s)</p>
+
+{{if .Avions}}
+<table>
+    <tr>
+        <th>Indicatif</th>
+        <th>Pays</th>
+        <th>Altitude</th>
+        <th>Vitesse</th>
+        <th>Statut</th>
+        <th>Actions</th>
+    </tr>
+    {{range .Avions}}
+    <tr>
+        <td>{{if .Indicatif}}{{.Indicatif}}{{else}}Inconnu{{end}}</td>
+        <td>{{.Pays}}</td>
+        <td>{{printf "%.0f" .Altitude}} m</td>
+        <td>{{printf "%.0f" .Vitesse}} m/s</td>
+        <td>{{if .AuSol}}Au sol{{else}}En vol{{end}}</td>
+        <td><a href="/avion/{{.Icao24}}">Détails</a></td>
+    </tr>
+    {{end}}
+</table>
+
+<div class="pagination">
+    {{if gt .Page 1}}
+    <a href="/vols?page={{.PagePrecedente}}&limit={{.Limit}}&pays={{.FiltrePays}}&statut={{.FiltreStatut}}&altmin={{.FiltreAltMin}}">Précédent</a>
+    {{end}}
+
+    <span>Page {{.Page}} / {{.TotalPages}}</span>
+
+    {{if lt .Page .TotalPages}}
+    <a href="/vols?page={{.PageSuivante}}&limit={{.Limit}}&pays={{.FiltrePays}}&statut={{.FiltreStatut}}&altmin={{.FiltreAltMin}}">Suivant</a>
+    {{end}}
+</div>
+{{else}}
+<p>Aucun avion ne correspond à ces filtres.</p>
+{{end}}
+{{template "footer"}}
