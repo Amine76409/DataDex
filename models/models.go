@@ -8,6 +8,7 @@ type Avion struct {
 	Latitude  float64 `json:"latitude"`
 	Altitude  float64 `json:"altitude"`
 	Vitesse   float64 `json:"vitesse"`
+	Cap       float64 `json:"cap"`
 	AuSol     bool    `json:"au_sol"`
 }
 

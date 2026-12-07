@@ -10,7 +10,7 @@ import (
 	"datadex/models"
 )
 
-const urlOpenSky = "https://opensky-network.org/api/states/all?lamin=41&lomin=-5&lamax=51.5&lomax=10"
+const urlOpenSky = "https://opensky-network.org/api/states/all"
 
 func RecupererAvions() ([]models.Avion, error) {
 	requete, err := http.NewRequest("GET", urlOpenSky, nil)
@@ -23,7 +23,7 @@ func RecupererAvions() ([]models.Avion, error) {
 		requete.Header.Set("Authorization", "Bearer "+token)
 	}
 
-	client := http.Client{Timeout: 10 * time.Second}
+	client := http.Client{Timeout: 30 * time.Second}
 	reponse, err := client.Do(requete)
 	if err != nil {
 		return nil, fmt.Errorf("API injoignable")
@@ -45,7 +45,7 @@ func RecupererAvions() ([]models.Avion, error) {
 
 	var avions []models.Avion
 	for _, etat := range donnees.States {
-		if len(etat) < 10 {
+		if len(etat) < 11 {
 			continue
 		}
 		var avion models.Avion
@@ -57,6 +57,7 @@ func RecupererAvions() ([]models.Avion, error) {
 		avion.Altitude = nombre(etat[7])
 		avion.AuSol = booleen(etat[8])
 		avion.Vitesse = nombre(etat[9])
+		avion.Cap = nombre(etat[10])
 		avions = append(avions, avion)
 	}
 

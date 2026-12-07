@@ -1,15 +1,33 @@
 {{template "header"}}
-<h1>Carte des vols</h1>
+<h1>Carte des vols en direct</h1>
 <p>{{.Total}} avion(s) en vol. La page se recharge toutes les 60 secondes.</p>
 
+<div class="zones">
+    {{range .Zones}}
+    <a href="/carte?zone={{.Code}}"{{if eq .Code $.Zone.Code}} class="active"{{end}}>{{.Nom}}</a>
+    {{end}}
+</div>
+
 <div class="carte">
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+    <svg viewBox="{{.Zone.X}} {{.Zone.Y}} {{.Zone.Largeur}} {{.Zone.Hauteur}}">
+        <defs>
+            <path id="avion" d="M0 -14 C1.5 -14 2 -11 2 -9 L2 -4 L14 4 L14 7 L2 3 L1.5 9 L5 12 L5 14 L0 12.5 L-5 14 L-5 12 L-1.5 9 L-2 3 L-14 7 L-14 4 L-2 -4 L-2 -9 C-2 -11 -1.5 -14 0 -14 Z"></path>
+        </defs>
+
+        <g class="satellites">
+        {{range .Tuiles}}
+        <image href="{{.Satellite}}" x="{{.X}}" y="{{.Y}}" width="{{$.TailleTuile}}" height="{{$.TailleTuile}}"></image>
+        {{end}}
+        </g>
+
+        {{range .Tuiles}}
+        <image href="{{.Noms}}" x="{{.X}}" y="{{.Y}}" width="{{$.TailleTuile}}" height="{{$.TailleTuile}}"></image>
+        {{end}}
+
         {{range .Points}}
-        <a href="/avion/{{.Icao24}}">
-            <title>{{.Nom}}</title>
-            <circle class="avion" cx="{{.X}}" cy="{{.Y}}" r="0.5"></circle>
-        </a>
+        <a href="/avion/{{.Icao24}}"><title>{{.Nom}}</title><use class="avion" href="#avion" transform="translate({{printf "%.2f" .X}} {{printf "%.2f" .Y}}) rotate({{printf "%.0f" .Cap}}) scale({{printf "%.3f" $.Echelle}})"></use></a>
         {{end}}
     </svg>
 </div>
+<p class="source">Images satellite : Esri, Maxar, Earthstar Geographics. Vols : OpenSky Network.</p>
 {{template "footer"}}

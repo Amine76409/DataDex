@@ -51,7 +51,7 @@ func Details(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if !trouve {
-		Erreur(w, http.StatusNotFound, "Cet avion n'est plus visible dans la zone. Il a peut-être quitté l'espace aérien.")
+		Erreur(w, http.StatusNotFound, "Cet avion n'est plus visible. Il a peut-être atterri.")
 		return
 	}
 

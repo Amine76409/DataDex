@@ -1,28 +1,92 @@
 package handlers
 
 import (
+	"fmt"
+	"math"
 	"net/http"
 
 	"datadex/api"
 )
 
-const (
-	latMin = 41.0
-	latMax = 51.5
-	lonMin = -5.0
-	lonMax = 10.0
-)
+const tailleMonde = 1024.0
+const urlCarte = "https://server.arcgisonline.com/ArcGIS/rest/services/"
+
+type zone struct {
+	Code    string
+	Nom     string
+	X       float64
+	Y       float64
+	Largeur float64
+	Hauteur float64
+	Zoom    int
+}
+
+var zones = []zone{
+	{"monde", "Monde", 0, 80, 1024, 660, 3},
+	{"france", "France", 485, 340, 68, 44, 7},
+	{"europe", "Europe", 401, 229, 279, 180, 5},
+	{"amerique-nord", "Amérique du Nord", 85, 286, 305, 197, 5},
+	{"amerique-sud", "Amérique du Sud", 163, 475, 357, 230, 4},
+	{"afrique", "Afrique", 387, 398, 351, 226, 4},
+	{"asie", "Asie", 640, 324, 336, 217, 4},
+	{"oceanie", "Océanie", 782, 512, 242, 156, 5},
+}
+
+type tuile struct {
+	Satellite string
+	Noms      string
+	X         float64
+	Y         float64
+}
 
 type pointCarte struct {
 	Icao24 string
 	Nom    string
 	X      float64
 	Y      float64
+	Cap    float64
 }
 
 type pageCarte struct {
-	Points []pointCarte
-	Total  int
+	Zones       []zone
+	Zone        zone
+	Tuiles      []tuile
+	TailleTuile float64
+	Echelle     float64
+	Points      []pointCarte
+	Total       int
+}
+
+func choisirZone(code string) zone {
+	for _, z := range zones {
+		if z.Code == code {
+			return z
+		}
+	}
+	return zones[0]
+}
+
+func convertir(longitude float64, latitude float64) (float64, float64) {
+	angle := latitude * math.Pi / 180
+	x := (longitude + 180) / 360 * tailleMonde
+	y := (1 - math.Log(math.Tan(angle)+1/math.Cos(angle))/math.Pi) / 2 * tailleMonde
+	return x, y
+}
+
+func creerTuiles(z zone, taille float64) []tuile {
+	var tuiles []tuile
+	for ligne := int(z.Y / taille); float64(ligne)*taille < z.Y+z.Hauteur; ligne++ {
+		for colonne := int(z.X / taille); float64(colonne)*taille < z.X+z.Largeur; colonne++ {
+			fin := fmt.Sprintf("/MapServer/tile/%d/%d/%d", z.Zoom, ligne, colonne)
+			tuiles = append(tuiles, tuile{
+				Satellite: urlCarte + "World_Imagery" + fin,
+				Noms:      urlCarte + "Reference/World_Boundaries_and_Places" + fin,
+				X:         float64(colonne) * taille,
+				Y:         float64(ligne) * taille,
+			})
+		}
+	}
+	return tuiles
 }
 
 func Carte(w http.ResponseWriter, r *http.Request) {
@@ -32,9 +96,17 @@ func Carte(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	z := choisirZone(r.URL.Query().Get("zone"))
+	taille := tailleMonde / math.Pow(2, float64(z.Zoom))
+
 	var points []pointCarte
 	for _, avion := range avions {
 		if avion.AuSol || avion.Latitude == 0 {
+			continue
+		}
+
+		x, y := convertir(avion.Longitude, avion.Latitude)
+		if x < z.X || x > z.X+z.Largeur || y < z.Y || y > z.Y+z.Hauteur {
 			continue
 		}
 
@@ -42,12 +114,24 @@ func Carte(w http.ResponseWriter, r *http.Request) {
 		if nom == "" {
 			nom = "Inconnu"
 		}
+		points = append(points, pointCarte{Icao24: avion.Icao24, Nom: nom, X: x, Y: y, Cap: avion.Cap})
+	}
 
-		x := (avion.Longitude - lonMin) / (lonMax - lonMin) * 100
-		y := (latMax - avion.Latitude) / (latMax - latMin) * 100
-		points = append(points, pointCarte{Icao24: avion.Icao24, Nom: nom, X: x, Y: y})
+	echelle := z.Largeur / 2200
+	if z.Code == "monde" {
+		echelle = z.Largeur / 3000
+	}
+
+	donnees := pageCarte{
+		Zones:       zones,
+		Zone:        z,
+		Tuiles:      creerTuiles(z, taille),
+		TailleTuile: taille * 1.01,
+		Echelle:     echelle,
+		Points:      points,
+		Total:       len(points),
 	}
 
 	w.Header().Set("Refresh", "60")
-	afficher(w, http.StatusOK, "carte.html", pageCarte{Points: points, Total: len(points)})
+	afficher(w, http.StatusOK, "carte.html", donnees)
 }
