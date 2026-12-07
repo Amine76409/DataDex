@@ -11,6 +11,7 @@ func main() {
 	http.HandleFunc("/", handlers.Acceuil)
 	http.HandleFunc("/vols", handlers.Vols)
 	http.HandleFunc("/avion/", handlers.Details)
+	http.HandleFunc("/carte", handlers.Carte)
 	http.HandleFunc("/aeroport", handlers.Aeroport)
 	http.HandleFunc("/recherche", handlers.Recherche)
 	http.HandleFunc("/favoris", handlers.Favoris)

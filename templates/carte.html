@@ -1,0 +1,15 @@
+{{template "header"}}
+<h1>Carte des vols</h1>
+<p>{{.Total}} avion(s) en vol. La page se recharge toutes les 60 secondes.</p>
+
+<div class="carte">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        {{range .Points}}
+        <a href="/avion/{{.Icao24}}">
+            <title>{{.Nom}}</title>
+            <circle class="avion" cx="{{.X}}" cy="{{.Y}}" r="0.5"></circle>
+        </a>
+        {{end}}
+    </svg>
+</div>
+{{template "footer"}}
