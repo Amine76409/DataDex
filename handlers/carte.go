@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"fmt"
+	"hash/fnv"
 	"math"
 	"net/http"
 
@@ -40,11 +41,23 @@ type tuile struct {
 }
 
 type pointCarte struct {
-	Icao24 string
-	Nom    string
-	X      float64
-	Y      float64
-	Cap    float64
+	Icao24  string
+	Nom     string
+	X       float64
+	Y       float64
+	Cap     float64
+	AuSol   bool
+	Couleur int
+}
+
+const nombreCouleurs = 6
+
+// couleurAvion donne une couleur "aléatoire" entre 0 et 5, calculée à partir
+// de l'identifiant de l'avion : il garde donc la même couleur à chaque rechargement.
+func couleurAvion(icao24 string) int {
+	h := fnv.New32a()
+	h.Write([]byte(icao24))
+	return int(h.Sum32() % nombreCouleurs)
 }
 
 type pageCarte struct {
@@ -55,6 +68,8 @@ type pageCarte struct {
 	Echelle     float64
 	Points      []pointCarte
 	Total       int
+	EnVol       int
+	AuSol       int
 }
 
 func choisirZone(code string) zone {
@@ -100,8 +115,9 @@ func Carte(w http.ResponseWriter, r *http.Request) {
 	taille := tailleMonde / math.Pow(2, float64(z.Zoom))
 
 	var points []pointCarte
+	enVol, auSol := 0, 0
 	for _, avion := range avions {
-		if avion.AuSol || avion.Latitude == 0 {
+		if avion.Latitude == 0 {
 			continue
 		}
 
@@ -114,7 +130,20 @@ func Carte(w http.ResponseWriter, r *http.Request) {
 		if nom == "" {
 			nom = "Inconnu"
 		}
-		points = append(points, pointCarte{Icao24: avion.Icao24, Nom: nom, X: x, Y: y, Cap: avion.Cap})
+		if avion.AuSol {
+			auSol++
+		} else {
+			enVol++
+		}
+		points = append(points, pointCarte{
+			Icao24:  avion.Icao24,
+			Nom:     nom,
+			X:       x,
+			Y:       y,
+			Cap:     avion.Cap,
+			AuSol:   avion.AuSol,
+			Couleur: couleurAvion(avion.Icao24),
+		})
 	}
 
 	echelle := z.Largeur / 2200
@@ -130,6 +159,8 @@ func Carte(w http.ResponseWriter, r *http.Request) {
 		Echelle:     echelle,
 		Points:      points,
 		Total:       len(points),
+		EnVol:       enVol,
+		AuSol:       auSol,
 	}
 
 	w.Header().Set("Refresh", "60")

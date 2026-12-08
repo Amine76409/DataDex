@@ -768,17 +768,76 @@ td form {
     filter: brightness(0.8) saturate(1.15) contrast(1.05);
 }
 
+.carte svg {
+    cursor: grab;
+    touch-action: none;
+}
+
+.carte svg.en-deplacement {
+    cursor: grabbing;
+}
+
 .carte .avion {
-    fill: var(--or-clair);
-    stroke: #3a2a00;
+    --fluo: #39ff14;
+    fill: var(--fluo);
+    stroke: #000;
     stroke-width: 1.2;
-    filter: drop-shadow(0 0 3px rgba(233, 214, 168, 0.8));
-    transition: fill 0.2s;
+    filter: drop-shadow(0 0 4px var(--fluo));
+    transition: fill 0.2s, filter 0.2s;
+}
+
+/* 6 couleurs fluorescentes */
+.carte .avion.couleur-0 { --fluo: #39ff14; } /* vert */
+.carte .avion.couleur-1 { --fluo: #ff10f0; } /* rose */
+.carte .avion.couleur-2 { --fluo: #00f0ff; } /* cyan */
+.carte .avion.couleur-3 { --fluo: #fff01f; } /* jaune */
+.carte .avion.couleur-4 { --fluo: #ff6a00; } /* orange */
+.carte .avion.couleur-5 { --fluo: #b026ff; } /* violet */
+
+/* avions au sol : noirs, avec un contour clair pour les voir sur la carte */
+.carte .avion.au-sol {
+    fill: #000;
+    stroke: #fff;
+    stroke-width: 1.5;
+    filter: none;
 }
 
 .carte a:hover .avion {
-    fill: var(--rouge);
-    filter: drop-shadow(0 0 6px rgba(215, 25, 33, 0.9));
+    fill: #fff;
+    filter: drop-shadow(0 0 8px var(--fluo));
+}
+
+.zoom-boutons {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.zoom-boutons button {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--or);
+    border-radius: 10px;
+    background: rgba(17, 17, 17, 0.8);
+    color: var(--or-clair);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition);
+}
+
+.zoom-boutons button:hover {
+    background: var(--or);
+    color: var(--noir);
+}
+
+.aide-zoom {
+    font-size: 0.9rem;
+    color: var(--texte-doux);
 }
 
 .source {

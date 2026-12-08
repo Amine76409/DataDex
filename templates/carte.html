@@ -1,6 +1,7 @@
 {{template "header"}}
 <h1>Carte des vols en direct</h1>
-<p>{{.Total}} avion(s) en vol. La page se recharge toutes les 60 secondes.</p>
+<p>{{.EnVol}} avion(s) en vol et {{.AuSol}} au sol (en noir). La page se recharge toutes les 60 secondes.</p>
+<p class="aide-zoom">Molette ou boutons + / − pour zoomer, cliquer-glisser pour se déplacer.</p>
 
 <div class="zones">
     {{range .Zones}}
@@ -9,7 +10,12 @@
 </div>
 
 <div class="carte">
-    <svg viewBox="{{.Zone.X}} {{.Zone.Y}} {{.Zone.Largeur}} {{.Zone.Hauteur}}">
+    <div class="zoom-boutons">
+        <button type="button" id="zoom-plus" title="Zoomer">+</button>
+        <button type="button" id="zoom-moins" title="Dézoomer">−</button>
+        <button type="button" id="zoom-reset" title="Vue de départ">⟲</button>
+    </div>
+    <svg id="carte-svg" viewBox="{{.Zone.X}} {{.Zone.Y}} {{.Zone.Largeur}} {{.Zone.Hauteur}}">
         <defs>
             <path id="avion" d="M0 -14 C1.5 -14 2 -11 2 -9 L2 -4 L14 4 L14 7 L2 3 L1.5 9 L5 12 L5 14 L0 12.5 L-5 14 L-5 12 L-1.5 9 L-2 3 L-14 7 L-14 4 L-2 -4 L-2 -9 C-2 -11 -1.5 -14 0 -14 Z"></path>
         </defs>
@@ -25,9 +31,91 @@
         {{end}}
 
         {{range .Points}}
-        <a href="/avion/{{.Icao24}}"><title>{{.Nom}}</title><use class="avion" href="#avion" transform="translate({{printf "%.2f" .X}} {{printf "%.2f" .Y}}) rotate({{printf "%.0f" .Cap}}) scale({{printf "%.3f" $.Echelle}})"></use></a>
+        <a href="/avion/{{.Icao24}}"><title>{{.Nom}}{{if .AuSol}} (au sol){{end}}</title><g transform="translate({{printf "%.2f" .X}} {{printf "%.2f" .Y}}) rotate({{printf "%.0f" .Cap}}) scale({{printf "%.3f" $.Echelle}})"><use class="avion {{if .AuSol}}au-sol{{else}}couleur-{{.Couleur}}{{end}}" href="#avion"></use></g></a>
         {{end}}
     </svg>
 </div>
+<script>
+(function () {
+    var svg = document.getElementById("carte-svg");
+    var depart = svg.viewBox.baseVal;
+    var vue = { x: depart.x, y: depart.y, l: depart.width, h: depart.height };
+    var initiale = { x: vue.x, y: vue.y, l: vue.l, h: vue.h };
+    var zoomMax = 20;
+    var avions = svg.querySelectorAll(".avion");
+
+    function appliquer() {
+        svg.setAttribute("viewBox", vue.x + " " + vue.y + " " + vue.l + " " + vue.h);
+        // les avions grossissent moins vite que la carte pour rester lisibles
+        var niveau = initiale.l / vue.l;
+        var taille = "scale(" + (1 / Math.sqrt(niveau)) + ")";
+        avions.forEach(function (a) { a.setAttribute("transform", taille); });
+    }
+
+    function zoomer(facteur, cx, cy) {
+        var l = Math.min(initiale.l, Math.max(initiale.l / zoomMax, vue.l / facteur));
+        var f = vue.l / l;
+        if (cx === undefined) { cx = vue.x + vue.l / 2; cy = vue.y + vue.h / 2; }
+        vue.x = cx - (cx - vue.x) / f;
+        vue.y = cy - (cy - vue.y) / f;
+        vue.l = l;
+        vue.h = l * initiale.h / initiale.l;
+        borner();
+        appliquer();
+    }
+
+    function borner() {
+        vue.x = Math.min(Math.max(vue.x, initiale.x), initiale.x + initiale.l - vue.l);
+        vue.y = Math.min(Math.max(vue.y, initiale.y), initiale.y + initiale.h - vue.h);
+    }
+
+    function pointSvg(e) {
+        var r = svg.getBoundingClientRect();
+        return {
+            x: vue.x + (e.clientX - r.left) / r.width * vue.l,
+            y: vue.y + (e.clientY - r.top) / r.height * vue.h
+        };
+    }
+
+    svg.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        var p = pointSvg(e);
+        zoomer(e.deltaY < 0 ? 1.25 : 0.8, p.x, p.y);
+    }, { passive: false });
+
+    var glisse = null, aBouge = false;
+    svg.addEventListener("pointerdown", function (e) {
+        glisse = { x: e.clientX, y: e.clientY, vx: vue.x, vy: vue.y };
+        aBouge = false;
+    });
+    window.addEventListener("pointermove", function (e) {
+        if (!glisse) return;
+        var dx = e.clientX - glisse.x, dy = e.clientY - glisse.y;
+        if (Math.abs(dx) + Math.abs(dy) > 4) aBouge = true;
+        if (!aBouge) return;
+        var r = svg.getBoundingClientRect();
+        vue.x = glisse.vx - dx / r.width * vue.l;
+        vue.y = glisse.vy - dy / r.height * vue.h;
+        borner();
+        appliquer();
+        svg.classList.add("en-deplacement");
+    });
+    window.addEventListener("pointerup", function () {
+        glisse = null;
+        svg.classList.remove("en-deplacement");
+    });
+    // un glisser ne doit pas ouvrir la fiche d'un avion
+    svg.addEventListener("click", function (e) {
+        if (aBouge) { e.preventDefault(); aBouge = false; }
+    }, true);
+
+    document.getElementById("zoom-plus").addEventListener("click", function () { zoomer(1.5); });
+    document.getElementById("zoom-moins").addEventListener("click", function () { zoomer(1 / 1.5); });
+    document.getElementById("zoom-reset").addEventListener("click", function () {
+        vue = { x: initiale.x, y: initiale.y, l: initiale.l, h: initiale.h };
+        appliquer();
+    });
+})();
+</script>
 <p class="source">Images satellite : Esri, Maxar, Earthstar Geographics. Vols : OpenSky Network.</p>
 {{template "footer"}}
