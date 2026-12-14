@@ -1,18 +1,26 @@
 {{template "header"}}
 <h1>À propos</h1>
 <p>DataDex est un site sur les vols en direct, fait en Go avec l'API OpenSky Network.</p>
+<p>Le site affiche les avions qui volent dans le monde en temps réel, sur une liste et sur une carte. On peut les rechercher, les filtrer, voir les arrivées et départs d'un aéroport et garder ses avions préférés en favoris.</p>
 
 <h2>FAQ</h2>
 
 <h3>Quelle a été votre principale difficulté et comment l'avez-vous surmontée ?</h3>
-<p>À compléter avec ton exemple.</p>
+<p>Ma principale difficulté a été la limite de requêtes de l'API OpenSky. Au début, chaque page appelait l'API, donc j'avais vite l'erreur 429 (quota dépassé) et le site devenait lent.</p>
+<p>Pour régler ça, j'ai ajouté un cache : la liste des avions est gardée 60 secondes et les vols d'un avion ou d'un aéroport sont gardés 10 minutes. Si l'API ne répond pas, le site affiche quand même les dernières données en mémoire. J'ai aussi utilisé un token pour être authentifié et avoir plus de requêtes.</p>
+<p>Une autre difficulté a été le format des données : OpenSky renvoie chaque avion sous forme de tableau avec des types mélangés (texte, nombre, booléen). J'ai donc écrit de petites fonctions pour convertir chaque valeur sans faire planter le programme.</p>
 
 <h3>De quelle fonctionnalité êtes-vous le plus fier et comment l'avez-vous implémentée ?</h3>
-<p>À compléter avec ton exemple.</p>
+<p>Je suis le plus fier de la page des vols, avec les filtres et la pagination qui marchent ensemble.</p>
+<p>On peut filtrer par pays, par statut (en vol ou au sol) et par altitude minimum, puis choisir 10, 20 ou 30 avions par page. Les filtres sont gardés dans l'adresse de la page, donc quand on passe à la page suivante, on ne perd pas sa recherche.</p>
+<p>Dans le code, j'ai séparé le travail : une fonction filtre la liste des avions, une autre la découpe en pages, et le handler ne fait que lire les paramètres et envoyer le résultat au template.</p>
 
 <h3>Qu'avez-vous appris sur les API et sur Go, et quelles ressources vous ont le plus aidé ?</h3>
-<p>À compléter avec ton exemple.</p>
+<p>Sur les API, j'ai appris à envoyer une requête HTTP, à lire une réponse JSON, à gérer les codes d'erreur (404, 401, 429…) et à utiliser un token d'authentification. J'ai aussi compris qu'il faut faire attention au nombre de requêtes.</p>
+<p>Sur Go, j'ai appris à organiser un projet en dossiers (api, handlers, models, utils, templates), à utiliser les packages net/http, encoding/json et html/template, et à protéger des données partagées avec un mutex.</p>
+<p>Les ressources qui m'ont le plus aidé sont la documentation de l'API OpenSky, la documentation officielle de Go (go.dev) et les capsules du cours.</p>
 
 <h3>Que feriez-vous différemment si c'était à refaire ?</h3>
-<p>À compléter avec ton exemple.</p>
+<p>Je mettrais le cache en place dès le début, au lieu de l'ajouter après avoir eu des erreurs de quota.</p>
+<p>Je ferais aussi des commits Git plus souvent pour ne pas perdre de code, et j'ajouterais des choses plus pratiques pour l'utilisateur : la vitesse en km/h, le tri du tableau et les heures de départ et d'arrivée des vols.</p>
 {{template "footer"}}
