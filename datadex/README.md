@@ -7,14 +7,17 @@ Projet réalisé par Amine KOUAIDI à Ynov Campus Aix.
 
 ## Fonctionnalités
 
-- Voir la liste des avions en direct
-- Rechercher un avion par indicatif ou par pays
+- Voir la liste des avions en direct, avec la vitesse en km/h
+- Rechercher un avion par indicatif, par pays ou par identifiant (icao24), avec pagination
 - Filtrer les avions par pays, statut et altitude
+- Trier les avions par altitude, vitesse ou indicatif
 - Choisir 10, 20 ou 30 avions par page
-- Voir les détails d'un avion et ses vols récents
-- Voir les arrivées et les départs d'un aéroport
+- Voir l'heure de la dernière mise à jour des données
+- Voir les détails d'un avion et ses vols ainsi récents, avec les heures de départ et d'arrivée
+- Voir les arrivées et les départs d'un aéroport, avec pagination et une liste d'aéroports connus
 - Voir les avions sur une carte satellite du monde
-- Ajouter et supprimer des favoris
+- Ajouter et supprimer des favoris, et voir « Déjà en favori » sur les avions enregistrés
+- Voir les infos d'un favori même quand l'avion n'est plus visible
 
 ## Technologies
 
