@@ -62,3 +62,13 @@ func ecrireCacheVols(cle string, vols []models.Vol) {
 
 	cacheVols[cle] = volsEnCache{vols: vols, date: time.Now()}
 }
+
+func DerniereMiseAJour() string {
+	verrouCache.Lock()
+	defer verrouCache.Unlock()
+
+	if derniereMaj.IsZero() {
+		return "?"
+	}
+	return derniereMaj.Format("15:04:05")
+}

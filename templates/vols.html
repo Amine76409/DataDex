@@ -35,11 +35,21 @@
         </select>
     </label>
 
+    <label>
+        Trier par :
+        <select name="tri">
+            {{if eq .Tri ""}}<option value="" selected>Aucun tri</option>{{else}}<option value="">Aucun tri</option>{{end}}
+            {{if eq .Tri "altitude"}}<option value="altitude" selected>Altitude</option>{{else}}<option value="altitude">Altitude</option>{{end}}
+            {{if eq .Tri "vitesse"}}<option value="vitesse" selected>Vitesse</option>{{else}}<option value="vitesse">Vitesse</option>{{end}}
+            {{if eq .Tri "indicatif"}}<option value="indicatif" selected>Indicatif</option>{{else}}<option value="indicatif">Indicatif</option>{{end}}
+        </select>
+    </label>
+
     <button type="submit">Filtrer</button>
     <a href="/vols">Réinitialiser</a>
 </form>
 
-<p>{{.Total}} avion(s) trouvé(s)</p>
+<p>{{.Total}} avion(s) trouvé(s) - Données mises à jour à {{.MiseAJour}}</p>
 
 {{if .Avions}}
 <table>
@@ -56,22 +66,22 @@
         <td>{{if .Indicatif}}{{.Indicatif}}{{else}}Inconnu{{end}}</td>
         <td>{{.Pays}}</td>
         <td>{{printf "%.0f" .Altitude}} m</td>
-        <td>{{printf "%.0f" .Vitesse}} m/s</td>
+        <td>{{printf "%.0f" .VitesseKmh}} km/h</td>
         <td>{{if .AuSol}}Au sol{{else}}En vol{{end}}</td>
-        <td><a href="/avion/{{.Icao24}}">Détails</a></td>
+        <td><a href="/avion/{{.Icao24}}">Détails</a>{{if index $.Favoris .Icao24}} - Déjà en favori{{end}}</td>
     </tr>
     {{end}}
 </table>
 
 <div class="pagination">
     {{if gt .Page 1}}
-    <a href="/vols?page={{.PagePrecedente}}&limit={{.Limit}}&pays={{.FiltrePays}}&statut={{.FiltreStatut}}&altmin={{.FiltreAltMin}}">Précédent</a>
+    <a href="/vols?page={{.PagePrecedente}}&limit={{.Limit}}&pays={{.FiltrePays}}&statut={{.FiltreStatut}}&altmin={{.FiltreAltMin}}&tri={{.Tri}}">Précédent</a>
     {{end}}
 
     <span>Page {{.Page}} / {{.TotalPages}}</span>
 
     {{if lt .Page .TotalPages}}
-    <a href="/vols?page={{.PageSuivante}}&limit={{.Limit}}&pays={{.FiltrePays}}&statut={{.FiltreStatut}}&altmin={{.FiltreAltMin}}">Suivant</a>
+    <a href="/vols?page={{.PageSuivante}}&limit={{.Limit}}&pays={{.FiltrePays}}&statut={{.FiltreStatut}}&altmin={{.FiltreAltMin}}&tri={{.Tri}}">Suivant</a>
     {{end}}
 </div>
 {{else}}

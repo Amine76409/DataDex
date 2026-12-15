@@ -7,16 +7,20 @@
     <li>Longitude : {{.Avion.Longitude}}</li>
     <li>Latitude : {{.Avion.Latitude}}</li>
     <li>Altitude : {{printf "%.0f" .Avion.Altitude}} m</li>
-    <li>Vitesse : {{printf "%.0f" .Avion.Vitesse}} m/s</li>
+    <li>Vitesse : {{printf "%.0f" .Avion.VitesseKmh}} km/h</li>
     <li>Statut : {{if .Avion.AuSol}}Au sol{{else}}En vol{{end}}</li>
 </ul>
 
+{{if .EstFavori}}
+<p>Déjà en favori</p>
+{{else}}
 <form action="/favoris/ajouter" method="post">
     <input type="hidden" name="icao24" value="{{.Avion.Icao24}}">
     <input type="hidden" name="indicatif" value="{{.Avion.Indicatif}}">
     <input type="hidden" name="pays" value="{{.Avion.Pays}}">
     <button type="submit">Ajouter aux favoris</button>
 </form>
+{{end}}
 
 <h2>Vols récents de cet avion</h2>
 {{if .ErreurVols}}
@@ -27,12 +31,16 @@
         <th>Indicatif</th>
         <th>Départ</th>
         <th>Arrivée</th>
+        <th>Heure de départ</th>
+        <th>Heure d'arrivée</th>
     </tr>
     {{range .Vols}}
     <tr>
         <td>{{.Indicatif}}</td>
         <td>{{.Depart}}</td>
         <td>{{.Arrivee}}</td>
+        <td>{{.HeureDepart}}</td>
+        <td>{{.HeureArrivee}}</td>
     </tr>
     {{end}}
 </table>

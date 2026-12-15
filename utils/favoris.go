@@ -93,3 +93,15 @@ func ecrireFichier(favoris []models.Avion) error {
 	}
 	return os.WriteFile(fichierFavoris, contenu, 0644)
 }
+
+func IdsFavoris() map[string]bool {
+	ids := map[string]bool{}
+	favoris, err := LireFavoris()
+	if err != nil {
+		return ids
+	}
+	for _, favori := range favoris {
+		ids[favori.Icao24] = true
+	}
+	return ids
+}

@@ -21,6 +21,9 @@ type pageVols struct {
 	FiltreStatut   string
 	FiltreAltMin   string
 	ListePays      []string
+	Tri            string
+	Favoris        map[string]bool
+	MiseAJour      string
 }
 
 func Vols(w http.ResponseWriter, r *http.Request) {
@@ -40,6 +43,11 @@ func Vols(w http.ResponseWriter, r *http.Request) {
 		statut = ""
 	}
 
+	tri := parametres.Get("tri")
+	if tri != "altitude" && tri != "vitesse" && tri != "indicatif" {
+		tri = ""
+	}
+
 	altMin := 0
 	altMinTexte := ""
 	nombre, err := strconv.Atoi(parametres.Get("altmin"))
@@ -49,6 +57,7 @@ func Vols(w http.ResponseWriter, r *http.Request) {
 	}
 
 	filtres := utils.Filtrer(avions, pays, statut, altMin)
+	utils.Trier(filtres, tri)
 	avionsDeLaPage, page, totalPages := utils.Paginer(filtres, page, limite)
 
 	donnees := pageVols{
@@ -63,6 +72,9 @@ func Vols(w http.ResponseWriter, r *http.Request) {
 		FiltreStatut:   statut,
 		FiltreAltMin:   altMinTexte,
 		ListePays:      utils.ListerPays(avions),
+		Tri:            tri,
+		Favoris:        utils.IdsFavoris(),
+		MiseAJour:      api.DerniereMiseAJour(),
 	}
 	afficher(w, http.StatusOK, "vols.html", donnees)
 }

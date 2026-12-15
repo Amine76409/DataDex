@@ -70,6 +70,7 @@ type pageCarte struct {
 	Total       int
 	EnVol       int
 	AuSol       int
+	MiseAJour   string
 }
 
 func choisirZone(code string) zone {
@@ -161,6 +162,7 @@ func Carte(w http.ResponseWriter, r *http.Request) {
 		Total:       len(points),
 		EnVol:       enVol,
 		AuSol:       auSol,
+		MiseAJour:   api.DerniereMiseAJour(),
 	}
 
 	w.Header().Set("Refresh", "60")

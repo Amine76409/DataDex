@@ -38,3 +38,21 @@ func ListerPays(avions []models.Avion) []string {
 	sort.Strings(liste)
 	return liste
 }
+
+func Trier(avions []models.Avion, tri string) {
+	if tri == "altitude" {
+		sort.Slice(avions, func(i, j int) bool {
+			return avions[i].Altitude > avions[j].Altitude
+		})
+	}
+	if tri == "vitesse" {
+		sort.Slice(avions, func(i, j int) bool {
+			return avions[i].Vitesse > avions[j].Vitesse
+		})
+	}
+	if tri == "indicatif" {
+		sort.Slice(avions, func(i, j int) bool {
+			return avions[i].Indicatif < avions[j].Indicatif
+		})
+	}
+}

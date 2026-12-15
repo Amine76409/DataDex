@@ -1,5 +1,7 @@
 package models
 
+import "time"
+
 type Avion struct {
 	Icao24    string  `json:"icao24"`
 	Indicatif string  `json:"indicatif"`
@@ -24,4 +26,23 @@ type Vol struct {
 	Arrivee   string `json:"estArrivalAirport"`
 	DebutVol  int64  `json:"firstSeen"`
 	FinVol    int64  `json:"lastSeen"`
+}
+
+func (a Avion) VitesseKmh() float64 {
+	return a.Vitesse * 3.6
+}
+
+func heure(secondes int64) string {
+	if secondes == 0 {
+		return "?"
+	}
+	return time.Unix(secondes, 0).Format("02/01 15:04")
+}
+
+func (v Vol) HeureDepart() string {
+	return heure(v.DebutVol)
+}
+
+func (v Vol) HeureArrivee() string {
+	return heure(v.FinVol)
 }

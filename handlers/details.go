@@ -6,12 +6,14 @@ import (
 
 	"datadex/api"
 	"datadex/models"
+	"datadex/utils"
 )
 
 type pageDetails struct {
 	Avion      models.Avion
 	Vols       []models.Vol
 	ErreurVols string
+	EstFavori  bool
 }
 
 func identifiantValide(icao24 string) bool {
@@ -54,6 +56,8 @@ func Details(w http.ResponseWriter, r *http.Request) {
 		Erreur(w, http.StatusNotFound, "Cet avion n'est plus visible. Il a peut-être atterri.")
 		return
 	}
+
+	donnees.EstFavori = utils.IdsFavoris()[icao24]
 
 	vols, err := api.ObtenirVolsAvion(icao24)
 	if err != nil {
