@@ -95,7 +95,7 @@ DataDex/
 ## Le cache
 
 L'API OpenSky limite le nombre de requêtes.
-Le site garde donc la liste des avions en mémoire pendant 60 secondes, pour ne pas appeler l'API à chaque page.
+Le site garde donc la liste des avions en mémoire pendant 60 secondes, et les vols d'un avion ou d'un aéroport pendant 10 minutes, pour ne pas appeler l'API à chaque page.
 
 ## Sources
 

@@ -25,6 +25,12 @@ func ObtenirVolsAeroport(code string, sens string) ([]models.Vol, error) {
 }
 
 func recupererVols(chemin string, parametre string, valeur string) ([]models.Vol, error) {
+	cle := chemin + "-" + valeur
+	volsCache, trouve := lireCacheVols(cle)
+	if trouve {
+		return volsCache, nil
+	}
+
 	fin := time.Now().Unix()
 	debut := fin - 2*24*60*60
 	adresse := fmt.Sprintf("%s%s?%s=%s&begin=%d&end=%d", urlVolsOpenSky, chemin, parametre, valeur, debut, fin)
@@ -65,5 +71,7 @@ func recupererVols(chemin string, parametre string, valeur string) ([]models.Vol
 	for i := range vols {
 		vols[i].Indicatif = strings.TrimSpace(vols[i].Indicatif)
 	}
+
+	ecrireCacheVols(cle, vols)
 	return vols, nil
 }

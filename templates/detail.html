@@ -19,7 +19,9 @@
 </form>
 
 <h2>Vols récents de cet avion</h2>
-{{if .Vols}}
+{{if .ErreurVols}}
+<p>{{.ErreurVols}}</p>
+{{else if .Vols}}
 <table>
     <tr>
         <th>Indicatif</th>
