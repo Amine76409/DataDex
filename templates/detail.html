@@ -1,6 +1,13 @@
 {{template "header"}}
 <h1>Avion {{if .Avion.Indicatif}}{{.Avion.Indicatif}}{{else}}Inconnu{{end}}</h1>
 
+{{if .NonVisible}}
+<p>Cet avion n'est plus visible en ce moment, il a peut-être atterri. Voici les infos gardées dans tes favoris.</p>
+<ul>
+    <li>Identifiant : {{.Avion.Icao24}}</li>
+    <li>Pays : {{.Avion.Pays}}</li>
+</ul>
+{{else}}
 <ul>
     <li>Identifiant : {{.Avion.Icao24}}</li>
     <li>Pays : {{.Avion.Pays}}</li>
@@ -10,6 +17,7 @@
     <li>Vitesse : {{printf "%.0f" .Avion.VitesseKmh}} km/h</li>
     <li>Statut : {{if .Avion.AuSol}}Au sol{{else}}En vol{{end}}</li>
 </ul>
+{{end}}
 
 {{if .EstFavori}}
 <p>Déjà en favori</p>

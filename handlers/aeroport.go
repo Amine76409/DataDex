@@ -6,12 +6,19 @@ import (
 
 	"datadex/api"
 	"datadex/models"
+	"datadex/utils"
 )
 
 type pageAeroport struct {
-	Code string
-	Type string
-	Vols []models.Vol
+	Code           string
+	Type           string
+	Vols           []models.Vol
+	Erreur         string
+	Total          int
+	Page           int
+	PagePrecedente int
+	PageSuivante   int
+	TotalPages     int
 }
 
 func codeValide(code string) bool {
@@ -43,7 +50,8 @@ func Aeroport(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !codeValide(code) {
-		Erreur(w, http.StatusBadRequest, "Code d'aéroport invalide : il faut 4 caractères, par exemple LFML.")
+		donnees.Erreur = "Code d'aéroport invalide : il faut 4 caractères, par exemple LFML."
+		afficher(w, http.StatusBadRequest, "aeroport.html", donnees)
 		return
 	}
 
@@ -53,6 +61,14 @@ func Aeroport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	donnees.Vols = vols
+	page := utils.LirePage(r.URL.Query().Get("page"))
+	volsDeLaPage, page, totalPages := utils.PaginerVols(vols, page, 20)
+
+	donnees.Vols = volsDeLaPage
+	donnees.Total = len(vols)
+	donnees.Page = page
+	donnees.PagePrecedente = page - 1
+	donnees.PageSuivante = page + 1
+	donnees.TotalPages = totalPages
 	afficher(w, http.StatusOK, "aeroport.html", donnees)
 }

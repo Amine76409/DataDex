@@ -4,7 +4,7 @@
 {{if .Recherche}}
 <p>{{.Total}} résultat(s) pour « {{.Recherche}} »</p>
 {{else}}
-<p>Tape un indicatif ou un pays dans la barre de recherche.</p>
+<p>Tape un indicatif, un pays ou un identifiant (icao24) dans la barre de recherche.</p>
 {{end}}
 
 {{if .Avions}}
@@ -24,6 +24,18 @@
     </tr>
     {{end}}
 </table>
+
+<div class="pagination">
+    {{if gt .Page 1}}
+    <a href="/recherche?q={{.Recherche}}&page={{.PagePrecedente}}">Précédent</a>
+    {{end}}
+
+    <span>Page {{.Page}} / {{.TotalPages}}</span>
+
+    {{if lt .Page .TotalPages}}
+    <a href="/recherche?q={{.Recherche}}&page={{.PageSuivante}}">Suivant</a>
+    {{end}}
+</div>
 {{else if .Recherche}}
 <p>Aucun avion trouvé.</p>
 {{end}}

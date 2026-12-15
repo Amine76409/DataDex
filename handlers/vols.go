@@ -75,6 +75,7 @@ func Vols(w http.ResponseWriter, r *http.Request) {
 		Tri:            tri,
 		Favoris:        utils.IdsFavoris(),
 		MiseAJour:      api.DerniereMiseAJour(),
+		
 	}
 	afficher(w, http.StatusOK, "vols.html", donnees)
 }

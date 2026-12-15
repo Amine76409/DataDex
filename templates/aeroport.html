@@ -4,7 +4,7 @@
 <form action="/aeroport" method="get">
     <label>
         Code OACI :
-        <input type="text" name="code" maxlength="4" placeholder="LFML" value="{{.Code}}">
+        <input type="text" name="code" maxlength="4" placeholder="LFML" value="{{.Code}}" list="aeroports">
     </label>
 
     <label>
@@ -18,8 +18,29 @@
     <button type="submit">Voir les vols</button>
 </form>
 
-{{if .Code}}
+<datalist id="aeroports">
+    <option value="LFML">Marseille</option>
+    <option value="LFMN">Nice</option>
+    <option value="LFPG">Paris-Charles de Gaulle</option>
+    <option value="LFPO">Paris-Orly</option>
+    <option value="LFLL">Lyon</option>
+    <option value="LFBO">Toulouse</option>
+    <option value="LFBD">Bordeaux</option>
+    <option value="LFRS">Nantes</option>
+    <option value="EGLL">Londres-Heathrow</option>
+    <option value="LEMD">Madrid</option>
+    <option value="EDDF">Francfort</option>
+    <option value="GMMN">Casablanca</option>
+</datalist>
+
+{{if .Erreur}}
+<p class="erreur">{{.Erreur}}</p>
+{{end}}
+
+{{if .Erreur}}
+{{else if .Code}}
 <h2>{{if eq .Type "depart"}}Départs de{{else}}Arrivées à{{end}} {{.Code}} (2 derniers jours)</h2>
+<p>{{.Total}} vol(s) trouvé(s)</p>
 
 {{if .Vols}}
 <table>
@@ -40,10 +61,22 @@
     </tr>
     {{end}}
 </table>
+
+<div class="pagination">
+    {{if gt .Page 1}}
+    <a href="/aeroport?code={{.Code}}&type={{.Type}}&page={{.PagePrecedente}}">Précédent</a>
+    {{end}}
+
+    <span>Page {{.Page}} / {{.TotalPages}}</span>
+
+    {{if lt .Page .TotalPages}}
+    <a href="/aeroport?code={{.Code}}&type={{.Type}}&page={{.PageSuivante}}">Suivant</a>
+    {{end}}
+</div>
 {{else}}
 <p>Aucun vol trouvé pour cet aéroport.</p>
 {{end}}
 {{else}}
-<p>Entre le code OACI d'un aéroport (4 lettres), par exemple LFML pour Marseille ou LFPG pour Paris-CDG.</p>
+<p>Entre le code OACI d'un aéroport (4 lettres) ou choisis-en un dans la liste, par exemple LFML pour Marseille ou LFPG pour Paris-CDG.</p>
 {{end}}
 {{template "footer"}}

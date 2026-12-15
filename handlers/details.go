@@ -14,6 +14,7 @@ type pageDetails struct {
 	Vols       []models.Vol
 	ErreurVols string
 	EstFavori  bool
+	NonVisible bool
 }
 
 func identifiantValide(icao24 string) bool {
@@ -53,8 +54,13 @@ func Details(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if !trouve {
-		Erreur(w, http.StatusNotFound, "Cet avion n'est plus visible. Il a peut-être atterri.")
-		return
+		favori, estFavori := utils.TrouverFavori(icao24)
+		if !estFavori {
+			Erreur(w, http.StatusNotFound, "Cet avion n'est plus visible. Il a peut-être atterri.")
+			return
+		}
+		donnees.Avion = favori
+		donnees.NonVisible = true
 	}
 
 	donnees.EstFavori = utils.IdsFavoris()[icao24]

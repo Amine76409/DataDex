@@ -105,3 +105,16 @@ func IdsFavoris() map[string]bool {
 	}
 	return ids
 }
+
+func TrouverFavori(icao24 string) (models.Avion, bool) {
+	favoris, err := LireFavoris()
+	if err != nil {
+		return models.Avion{}, false
+	}
+	for _, favori := range favoris {
+		if favori.Icao24 == icao24 {
+			return favori, true
+		}
+	}
+	return models.Avion{}, false
+}

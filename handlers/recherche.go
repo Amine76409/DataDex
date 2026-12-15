@@ -10,9 +10,13 @@ import (
 )
 
 type pageRecherche struct {
-	Recherche string
-	Avions    []models.Avion
-	Total     int
+	Recherche      string
+	Avions         []models.Avion
+	Total          int
+	Page           int
+	PagePrecedente int
+	PageSuivante   int
+	TotalPages     int
 }
 
 func Recherche(w http.ResponseWriter, r *http.Request) {
@@ -25,8 +29,16 @@ func Recherche(w http.ResponseWriter, r *http.Request) {
 			Erreur(w, http.StatusBadGateway, err.Error())
 			return
 		}
-		donnees.Avions = utils.Rechercher(avions, mot)
-		donnees.Total = len(donnees.Avions)
+		resultats := utils.Rechercher(avions, mot)
+		page := utils.LirePage(r.URL.Query().Get("page"))
+		avionsDeLaPage, page, totalPages := utils.Paginer(resultats, page, 20)
+
+		donnees.Avions = avionsDeLaPage
+		donnees.Total = len(resultats)
+		donnees.Page = page
+		donnees.PagePrecedente = page - 1
+		donnees.PageSuivante = page + 1
+		donnees.TotalPages = totalPages
 	}
 
 	afficher(w, http.StatusOK, "recherche.html", donnees)
