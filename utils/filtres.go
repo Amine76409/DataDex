@@ -2,11 +2,12 @@ package utils
 
 import (
 	"sort"
+	"strconv"
 
 	"datadex/models"
 )
 
-func Filtrer(avions []models.Avion, pays string, statut string, altMin int) []models.Avion {
+func Filtrer(avions []models.Avion, pays string, statut string, altMin int, altMax int, vitesseMin int) []models.Avion {
 	var resultat []models.Avion
 	for _, avion := range avions {
 		if pays != "" && avion.Pays != pays {
@@ -19,6 +20,12 @@ func Filtrer(avions []models.Avion, pays string, statut string, altMin int) []mo
 			continue
 		}
 		if altMin > 0 && avion.Altitude < float64(altMin) {
+			continue
+		}
+		if altMax > 0 && avion.Altitude > float64(altMax) {
+			continue
+		}
+		if vitesseMin > 0 && avion.VitesseKmh() < float64(vitesseMin) {
 			continue
 		}
 		resultat = append(resultat, avion)
@@ -55,4 +62,12 @@ func Trier(avions []models.Avion, tri string) {
 			return avions[i].Indicatif < avions[j].Indicatif
 		})
 	}
+}
+
+func LireNombre(texte string) (int, string) {
+	nombre, err := strconv.Atoi(texte)
+	if err != nil || nombre <= 0 {
+		return 0, ""
+	}
+	return nombre, strconv.Itoa(nombre)
 }

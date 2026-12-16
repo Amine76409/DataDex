@@ -3,9 +3,35 @@
 <p>{{.EnVol}} avion(s) en vol et {{.AuSol}} au sol (en noir). La page se recharge toutes les 60 secondes. Données mises à jour à {{.MiseAJour}}.</p>
 <p class="aide-zoom">Molette ou boutons + / − pour zoomer, cliquer-glisser pour se déplacer.</p>
 
+<form action="/carte" method="get">
+    <input type="hidden" name="zone" value="{{.Zone.Code}}">
+
+    <label>
+        Pays :
+        <select name="pays">
+            <option value="">Tous</option>
+            {{range .ListePays}}
+            {{if eq . $.FiltrePays}}<option value="{{.}}" selected>{{.}}</option>{{else}}<option value="{{.}}">{{.}}</option>{{end}}
+            {{end}}
+        </select>
+    </label>
+
+    <label>
+        Statut :
+        <select name="statut">
+            {{if eq .FiltreStatut ""}}<option value="" selected>Tous</option>{{else}}<option value="">Tous</option>{{end}}
+            {{if eq .FiltreStatut "vol"}}<option value="vol" selected>En vol</option>{{else}}<option value="vol">En vol</option>{{end}}
+            {{if eq .FiltreStatut "sol"}}<option value="sol" selected>Au sol</option>{{else}}<option value="sol">Au sol</option>{{end}}
+        </select>
+    </label>
+
+    <button type="submit">Filtrer</button>
+    <a href="/carte?zone={{.Zone.Code}}">Réinitialiser</a>
+</form>
+
 <div class="zones">
     {{range .Zones}}
-    <a href="/carte?zone={{.Code}}"{{if eq .Code $.Zone.Code}} class="active"{{end}}>{{.Nom}}</a>
+    <a href="/carte?zone={{.Code}}&pays={{$.FiltrePays}}&statut={{$.FiltreStatut}}"{{if eq .Code $.Zone.Code}} class="active"{{end}}>{{.Nom}}</a>
     {{end}}
 </div>
 

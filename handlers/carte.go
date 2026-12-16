@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"datadex/api"
+	"datadex/utils"
 )
 
 const tailleMonde = 1024.0
@@ -61,16 +62,19 @@ func couleurAvion(icao24 string) int {
 }
 
 type pageCarte struct {
-	Zones       []zone
-	Zone        zone
-	Tuiles      []tuile
-	TailleTuile float64
-	Echelle     float64
-	Points      []pointCarte
-	Total       int
-	EnVol       int
-	AuSol       int
-	MiseAJour   string
+	Zones        []zone
+	Zone         zone
+	Tuiles       []tuile
+	TailleTuile  float64
+	Echelle      float64
+	Points       []pointCarte
+	Total        int
+	EnVol        int
+	AuSol        int
+	MiseAJour    string
+	ListePays    []string
+	FiltrePays   string
+	FiltreStatut string
 }
 
 func choisirZone(code string) zone {
@@ -113,6 +117,13 @@ func Carte(w http.ResponseWriter, r *http.Request) {
 	}
 
 	z := choisirZone(r.URL.Query().Get("zone"))
+	pays := r.URL.Query().Get("pays")
+	statut := r.URL.Query().Get("statut")
+	if statut != "vol" && statut != "sol" {
+		statut = ""
+	}
+	listePays := utils.ListerPays(avions)
+	avions = utils.Filtrer(avions, pays, statut, 0, 0, 0)
 	taille := tailleMonde / math.Pow(2, float64(z.Zoom))
 
 	var points []pointCarte
@@ -153,16 +164,19 @@ func Carte(w http.ResponseWriter, r *http.Request) {
 	}
 
 	donnees := pageCarte{
-		Zones:       zones,
-		Zone:        z,
-		Tuiles:      creerTuiles(z, taille),
-		TailleTuile: taille * 1.01,
-		Echelle:     echelle,
-		Points:      points,
-		Total:       len(points),
-		EnVol:       enVol,
-		AuSol:       auSol,
-		MiseAJour:   api.DerniereMiseAJour(),
+		Zones:        zones,
+		Zone:         z,
+		Tuiles:       creerTuiles(z, taille),
+		TailleTuile:  taille * 1.01,
+		Echelle:      echelle,
+		Points:       points,
+		Total:        len(points),
+		EnVol:        enVol,
+		AuSol:        auSol,
+		MiseAJour:    api.DerniereMiseAJour(),
+		ListePays:    listePays,
+		FiltrePays:   pays,
+		FiltreStatut: statut,
 	}
 
 	w.Header().Set("Refresh", "60")

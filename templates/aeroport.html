@@ -54,8 +54,8 @@
     {{range .Vols}}
     <tr>
         <td>{{if .Indicatif}}{{.Indicatif}}{{else}}Inconnu{{end}}</td>
-        <td>{{if .Depart}}{{.Depart}}{{else}}?{{end}}</td>
-        <td>{{if .Arrivee}}{{.Arrivee}}{{else}}?{{end}}</td>
+        <td>{{if .Depart}}<a href="/aeroport?code={{.Depart}}&type=depart">{{.Depart}}</a>{{else}}?{{end}}</td>
+        <td>{{if .Arrivee}}<a href="/aeroport?code={{.Arrivee}}&type=arrivee">{{.Arrivee}}</a>{{else}}?{{end}}</td>
         <td>{{.HeureDepart}}</td>
         <td>{{.HeureArrivee}}</td>
     </tr>

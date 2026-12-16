@@ -20,12 +20,18 @@
 {{end}}
 
 {{if .EstFavori}}
-<p>Déjà en favori</p>
+<form action="/favoris/supprimer" method="post">
+    <input type="hidden" name="icao24" value="{{.Avion.Icao24}}">
+    <input type="hidden" name="retour" value="/avion/{{.Avion.Icao24}}">
+    <span>Déjà en favori</span>
+    <button type="submit">Retirer des favoris</button>
+</form>
 {{else}}
 <form action="/favoris/ajouter" method="post">
     <input type="hidden" name="icao24" value="{{.Avion.Icao24}}">
     <input type="hidden" name="indicatif" value="{{.Avion.Indicatif}}">
     <input type="hidden" name="pays" value="{{.Avion.Pays}}">
+    <input type="hidden" name="retour" value="/avion/{{.Avion.Icao24}}">
     <button type="submit">Ajouter aux favoris</button>
 </form>
 {{end}}
@@ -45,8 +51,8 @@
     {{range .Vols}}
     <tr>
         <td>{{.Indicatif}}</td>
-        <td>{{.Depart}}</td>
-        <td>{{.Arrivee}}</td>
+        <td>{{if .Depart}}<a href="/aeroport?code={{.Depart}}&type=depart">{{.Depart}}</a>{{else}}?{{end}}</td>
+        <td>{{if .Arrivee}}<a href="/aeroport?code={{.Arrivee}}&type=arrivee">{{.Arrivee}}</a>{{else}}?{{end}}</td>
         <td>{{.HeureDepart}}</td>
         <td>{{.HeureArrivee}}</td>
     </tr>

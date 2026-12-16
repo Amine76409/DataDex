@@ -3,6 +3,32 @@
     <h1>DataDex : les vols en direct</h1>
     <p>Suis les avions qui volent dans le monde entier en temps réel grâce à l'API OpenSky Network.</p>
     <a class="bouton" href="/vols">Voir les vols</a>
+
+    {{if .Disponible}}
+    <div class="stats">
+        <div class="stat">
+            <span class="stat-nombre">{{.Total}}</span>
+            <span class="stat-texte">Avions suivis</span>
+        </div>
+        <div class="stat">
+            <span class="stat-nombre">{{.EnVol}}</span>
+            <span class="stat-texte">En vol</span>
+        </div>
+        <div class="stat">
+            <span class="stat-nombre">{{.AuSol}}</span>
+            <span class="stat-texte">Au sol</span>
+        </div>
+        <div class="stat">
+            <span class="stat-nombre">{{.NbPays}}</span>
+            <span class="stat-texte">Pays</span>
+        </div>
+        <div class="stat">
+            <span class="stat-nombre">{{.PaysTop}}</span>
+            <span class="stat-texte">Pays le plus présent ({{.NbPaysTop}} avions)</span>
+        </div>
+    </div>
+    <p class="stats-maj">Données mises à jour à {{.MiseAJour}}</p>
+    {{end}}
 </section>
 <section>
     <h2>Ce que tu peux faire</h2>

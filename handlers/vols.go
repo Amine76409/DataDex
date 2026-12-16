@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"net/http"
-	"strconv"
 
 	"datadex/api"
 	"datadex/models"
@@ -20,6 +19,8 @@ type pageVols struct {
 	FiltrePays     string
 	FiltreStatut   string
 	FiltreAltMin   string
+	FiltreAltMax   string
+	FiltreVitMin   string
 	ListePays      []string
 	Tri            string
 	Favoris        map[string]bool
@@ -48,15 +49,11 @@ func Vols(w http.ResponseWriter, r *http.Request) {
 		tri = ""
 	}
 
-	altMin := 0
-	altMinTexte := ""
-	nombre, err := strconv.Atoi(parametres.Get("altmin"))
-	if err == nil && nombre > 0 {
-		altMin = nombre
-		altMinTexte = strconv.Itoa(nombre)
-	}
+	altMin, altMinTexte := utils.LireNombre(parametres.Get("altmin"))
+	altMax, altMaxTexte := utils.LireNombre(parametres.Get("altmax"))
+	vitesseMin, vitesseMinTexte := utils.LireNombre(parametres.Get("vitmin"))
 
-	filtres := utils.Filtrer(avions, pays, statut, altMin)
+	filtres := utils.Filtrer(avions, pays, statut, altMin, altMax, vitesseMin)
 	utils.Trier(filtres, tri)
 	avionsDeLaPage, page, totalPages := utils.Paginer(filtres, page, limite)
 
@@ -71,11 +68,12 @@ func Vols(w http.ResponseWriter, r *http.Request) {
 		FiltrePays:     pays,
 		FiltreStatut:   statut,
 		FiltreAltMin:   altMinTexte,
+		FiltreAltMax:   altMaxTexte,
+		FiltreVitMin:   vitesseMinTexte,
 		ListePays:      utils.ListerPays(avions),
 		Tri:            tri,
 		Favoris:        utils.IdsFavoris(),
 		MiseAJour:      api.DerniereMiseAJour(),
-		
 	}
 	afficher(w, http.StatusOK, "vols.html", donnees)
 }

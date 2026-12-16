@@ -43,7 +43,7 @@ func AjouterFavori(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.Redirect(w, r, "/favoris", http.StatusSeeOther)
+	http.Redirect(w, r, adresseRetour(r), http.StatusSeeOther)
 }
 
 func SupprimerFavori(w http.ResponseWriter, r *http.Request) {
@@ -64,5 +64,13 @@ func SupprimerFavori(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.Redirect(w, r, "/favoris", http.StatusSeeOther)
+	http.Redirect(w, r, adresseRetour(r), http.StatusSeeOther)
+}
+
+func adresseRetour(r *http.Request) string {
+	retour := r.FormValue("retour")
+	if strings.HasPrefix(retour, "/avion/") && identifiantValide(strings.TrimPrefix(retour, "/avion/")) {
+		return retour
+	}
+	return "/favoris"
 }

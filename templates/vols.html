@@ -27,6 +27,16 @@
     </label>
 
     <label>
+        Altitude max (m) :
+        <input type="number" name="altmax" min="0" value="{{.FiltreAltMax}}">
+    </label>
+
+    <label>
+        Vitesse min (km/h) :
+        <input type="number" name="vitmin" min="0" value="{{.FiltreVitMin}}">
+    </label>
+
+    <label>
         Par page :
         <select name="limit">
             {{if eq .Limit 10}}<option value="10" selected>10</option>{{else}}<option value="10">10</option>{{end}}
@@ -75,13 +85,13 @@
 
 <div class="pagination">
     {{if gt .Page 1}}
-    <a href="/vols?page={{.PagePrecedente}}&limit={{.Limit}}&pays={{.FiltrePays}}&statut={{.FiltreStatut}}&altmin={{.FiltreAltMin}}&tri={{.Tri}}">Précédent</a>
+    <a href="/vols?page={{.PagePrecedente}}&limit={{.Limit}}&pays={{.FiltrePays}}&statut={{.FiltreStatut}}&altmin={{.FiltreAltMin}}&altmax={{.FiltreAltMax}}&vitmin={{.FiltreVitMin}}&tri={{.Tri}}">Précédent</a>
     {{end}}
 
     <span>Page {{.Page}} / {{.TotalPages}}</span>
 
     {{if lt .Page .TotalPages}}
-    <a href="/vols?page={{.PageSuivante}}&limit={{.Limit}}&pays={{.FiltrePays}}&statut={{.FiltreStatut}}&altmin={{.FiltreAltMin}}&tri={{.Tri}}">Suivant</a>
+    <a href="/vols?page={{.PageSuivante}}&limit={{.Limit}}&pays={{.FiltrePays}}&statut={{.FiltreStatut}}&altmin={{.FiltreAltMin}}&altmax={{.FiltreAltMax}}&vitmin={{.FiltreVitMin}}&tri={{.Tri}}">Suivant</a>
     {{end}}
 </div>
 {{else}}
